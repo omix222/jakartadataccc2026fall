@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Jakarta Data 1.0 demo for JJUG CCC 2026 Fall
+  RDB(PostgreSQL) と MongoDB を1つのアプリに同居させ、同じ書き方のリポジトリで両方を動かす。
+
+    mvn liberty:dev   → /api/rdb/books と /api/mongo/books
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>demo</groupId>
+  <artifactId>jakarta-data-demo</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>war</packaging>
+
+  <properties>
+    <maven.compiler.release>21</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <jakartaee.version>11.0.0</jakartaee.version>
+    <mp-config.version>3.1</mp-config.version>
+    <jnosql.version>1.1.4</jnosql.version>
+    <postgresql.version>42.7.7</postgresql.version>
+    <maven-compiler-plugin.version>3.13.0</maven-compiler-plugin.version>
+    <liberty-maven-plugin.version>3.11.4</liberty-maven-plugin.version>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>jakarta.platform</groupId>
+      <artifactId>jakarta.jakartaee-api</artifactId>
+      <version>${jakartaee.version}</version>
+      <scope>provided</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.eclipse.microprofile.config</groupId>
+      <artifactId>microprofile-config-api</artifactId>
+      <version>${mp-config.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- RDB: WAR には入れず、Liberty の共有ライブラリとしてコピーする -->
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <version>${postgresql.version}</version>
+      <scope>provided</scope>
+    </dependency>
+
+    <!-- MongoDB: Eclipse JNoSQL を Jakarta Data プロバイダとしてアプリに同梱 -->
+    <dependency>
+      <groupId>org.eclipse.jnosql.databases</groupId>
+      <artifactId>jnosql-mongodb</artifactId>
+      <version>${jnosql.version}</version>
+      <exclusions>
+        <!-- Jakarta Data API は Liberty の data-1.0 が提供する -->
+        <exclusion>
+          <groupId>jakarta.data</groupId>
+          <artifactId>jakarta.data-api</artifactId>
+        </exclusion>
+      </exclusions>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>library-demo</finalName>
+    <plugins>
+      <!-- Maven 3.8 系の既定(3.1)は maven.compiler.release を解釈しないため、バージョンを明示する -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>${maven-compiler-plugin.version}</version>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-war-plugin</artifactId>
+        <version>3.4.0</version>
+        <configuration>
+          <failOnMissingWebXml>false</failOnMissingWebXml>
+        </configuration>
+      </plugin>
+
+
+      <plugin>
+        <groupId>io.openliberty.tools</groupId>
+        <artifactId>liberty-maven-plugin</artifactId>
+        <version>${liberty-maven-plugin.version}</version>
+        <configuration>
+          <copyDependencies>
+            <location>jdbc</location>
+            <dependency>
+              <groupId>org.postgresql</groupId>
+              <artifactId>postgresql</artifactId>
+            </dependency>
+          </copyDependencies>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+</project>

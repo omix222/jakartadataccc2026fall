@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<server description="Jakarta Data demo - RDB (Liberty built-in provider + PostgreSQL) と MongoDB (Eclipse JNoSQL) を同居">
+
+    <featureManager>
+        <!-- data-1.0 = Jakarta Data API + Open Liberty 組み込みプロバイダ (RDB 担当)。
+             MongoDB 担当の Eclipse JNoSQL はアプリに同梱する -->
+        <feature>data-1.0</feature>
+        <feature>persistence-3.2</feature>
+        <feature>restfulWS-4.0</feature>
+        <feature>jsonb-3.0</feature>
+        <feature>cdi-4.1</feature>
+        <feature>mpConfig-3.1</feature>
+        <feature>servlet-6.1</feature> <!-- 一覧画面 (/books) 用 -->
+    </featureManager>
+
+    <httpEndpoint id="defaultHttpEndpoint" host="*" httpPort="9080" httpsPort="9443"/>
+
+    <!-- liberty-maven-plugin の copyDependencies が PostgreSQL ドライバをここへコピーする。
+         SQL ログ用の LoggingDataSource をサーバー側から読めるよう target/classes も加える -->
+    <library id="postgresLib">
+        <fileset dir="${server.config.dir}/jdbc" includes="*.jar"/>
+        <folder dir="${server.config.dir}/../../../../../classes"/>
+    </library>
+
+    <!-- 組み込みプロバイダはデフォルトで java:comp/DefaultDataSource を使い、テーブルも自動生成する。
+         LoggingDataSource 経由で接続し、発行される SQL を標準出力へ逐次出力する -->
+    <dataSource id="DefaultDataSource" type="javax.sql.DataSource">
+        <jdbcDriver libraryRef="postgresLib" javax.sql.DataSource="demo.library.rdb.LoggingDataSource"/>
+        <properties url="jdbc:postgresql://localhost:5432/library" user="demo" password="demo"/>
+    </dataSource>
+
+    <!-- MongoDB の接続先は src/main/resources/META-INF/microprofile-config.properties -->
+
+    <webApplication location="library-demo.war" contextRoot="/"/>
+</server>
