@@ -60,6 +60,36 @@ API は `http://localhost:9080/api/rdb/books` と `http://localhost:9080/api/mon
 | `GET /since/{year}`                       | JDQL（`@Query`）                                         |
 | `POST /`, `GET /{isbn}`, `DELETE /{isbn}` | `BasicRepository` の CRUD                                |
 
+### curl コマンド集
+
+`BASE` を切り替えれば、同じコマンドで RDB と MongoDB の両方を叩けます。**最初に `BASE=...` の行を実行してください**（未設定のまま curl を実行すると `curl: option : blank argument where content is expected` になります）。
+
+```bash
+BASE=http://localhost:9080/api/rdb/books      # RDB
+# BASE=http://localhost:9080/api/mongo/books  # MongoDB
+
+curl -s "$BASE/store"                          # どちらのストアか
+curl -s "$BASE?page=1&size=3"                  # ページング + ソート（title 昇順）
+curl -s "$BASE/author/Kent%20Beck"             # findByAuthor
+curl -s "$BASE/author/Martin%20Fowler/count"   # countByAuthor
+curl -s "$BASE/find/Kent%20Beck"               # @Find + @By + @OrderBy
+curl -s "$BASE/since/2006"                     # JDQL（@Query）
+
+# CRUD（save は upsert）
+curl -s -X POST -H 'Content-Type: application/json' -d '{"isbn":"978-4-00-000000-0","title":"Jakarta Data 入門","author":"JJUG","publishedYear":2026}' "$BASE"
+curl -s "$BASE/978-4-00-000000-0"
+curl -s -X DELETE "$BASE/978-4-00-000000-0"
+```
+
+サンプルデータは共通3冊 + ストアごとに異なる3冊なので、同じクエリでも結果が変わります。
+
+| クエリ                                 | RDB                        | MongoDB                |
+| -------------------------------------- | -------------------------- | ---------------------- |
+| `/author/Kent%20Beck`                  | XP Explained, TDD          | TDD, Tidy First?       |
+| `/author/Martin%20Fowler/count`        | `{"count":2}`              | `{"count":1}`          |
+
+MongoDB（JNoSQL 1.1.4）では、`?page=` のページングと `/since/{year}`（JDQL の `ORDER BY`）が 500 になります。
+
 ## 登壇での見せどころ
 
 ```bash
