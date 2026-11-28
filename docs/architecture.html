@@ -1,0 +1,292 @@
+<title>Jakarta Data デモ構成図</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* Layout: 登壇でスクリーンに映す前提の1カラム。画面幅いっぱいに RDB(左)/MongoDB(右) の2レーン構成図、下に流れと対応ファイル */
+:root {
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --fg: #1c2230;
+  --muted: #4f5869;
+  --line: #b9c0cc;
+  --rdb: #2a5689;
+  --rdb-soft: #e3ecf7;
+  --mongo: #276b43;
+  --mongo-soft: #e2f1e8;
+  --shared: #7f520f;
+  --shared-soft: #f7ecd8;
+  --font-body: "IBM Plex Sans JP", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151c; --panel: #1a1f29; --fg: #eef0f5; --muted: #b0b8c8; --line: #475064;
+    --rdb: #8dbaf0; --rdb-soft: #1b2a3e; --mongo: #84d3a1; --mongo-soft: #18301f;
+    --shared: #e9bf73; --shared-soft: #33281a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151c; --panel: #1a1f29; --fg: #eef0f5; --muted: #b0b8c8; --line: #475064;
+  --rdb: #8dbaf0; --rdb-soft: #1b2a3e; --mongo: #84d3a1; --mongo-soft: #18301f;
+  --shared: #e9bf73; --shared-soft: #33281a; color-scheme: dark;
+}
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 19px; line-height: 1.7;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+}
+main { max-width: 1440px; margin: 0 auto; display: grid; gap: 48px; }
+h1 { font-size: 2.2rem; line-height: 1.3; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.5rem; margin: 0 0 16px; text-wrap: balance; }
+.lead { color: var(--muted); margin: 10px 0 0; max-width: 60ch; font-size: 1.1rem; }
+code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 18px; font-size: 17px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 18px; height: 18px; border-radius: 4px; border: 2px solid; display: inline-block; }
+.sw.rdb { background: var(--rdb-soft); border-color: var(--rdb); }
+.sw.mongo { background: var(--mongo-soft); border-color: var(--mongo); }
+.sw.shared { background: var(--shared-soft); border-color: var(--shared); }
+.diagram { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.diagram svg { display: block; width: 100%; min-width: 900px; height: auto; }
+svg text { font-family: var(--font-body); fill: var(--fg); }
+svg .t-name { font-family: var(--font-mono); font-size: 19px; font-weight: 500; }
+svg .t-sub { font-size: 15px; fill: var(--muted); }
+svg .t-code { font-family: var(--font-mono); font-size: 14.5px; fill: var(--muted); }
+svg .t-zone { font-size: 17px; font-weight: 700; fill: var(--muted); letter-spacing: 0.03em; }
+svg .t-edge { font-size: 14px; fill: var(--muted); }
+svg .zone { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 8 5; }
+svg .box { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
+svg .box.rdb { fill: var(--rdb-soft); stroke: var(--rdb); }
+svg .box.mongo { fill: var(--mongo-soft); stroke: var(--mongo); }
+svg .box.shared { fill: var(--shared-soft); stroke: var(--shared); }
+svg .edge { fill: none; stroke: var(--muted); stroke-width: 2; }
+svg .edge.dash { stroke-dasharray: 6 5; }
+svg .edge.ext { stroke: var(--shared); }
+svg .head { fill: var(--muted); }
+svg .head-ext { fill: var(--panel); stroke: var(--shared); stroke-width: 1.5; }
+svg .log { font-family: var(--font-mono); font-size: 15px; font-weight: 500; }
+svg .log.rdb { fill: var(--rdb); }
+svg .log.mongo { fill: var(--mongo); }
+.flows { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+.flow { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px 24px; min-width: 0; }
+.flow h3 { margin: 0 0 10px; font-size: 1.25rem; }
+.flow.rdb h3 { color: var(--rdb); }
+.flow.mongo h3 { color: var(--mongo); }
+.flow ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.flow .eg { margin: 14px 0 0; font-family: var(--font-mono); font-size: 15px; color: var(--muted); overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 18px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 15px; color: var(--muted); letter-spacing: 0.03em; font-weight: 500; }
+td:first-child { font-family: var(--font-mono); font-size: 16px; white-space: nowrap; }
+.tag { display: inline-block; font-size: 14px; padding: 0 8px; border-radius: 4px; border: 1px solid; margin-right: 8px; }
+.tag.rdb { color: var(--rdb); border-color: var(--rdb); }
+.tag.mongo { color: var(--mongo); border-color: var(--mongo); }
+.tag.shared { color: var(--shared); border-color: var(--shared); }
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  h1 { font-size: 1.6rem; }
+}
+</style>
+
+<main>
+  <header>
+    <h1>Jakarta Data デモ（library-demo）のアーキテクチャ</h1>
+    <p class="lead">1つの Open Liberty サーバー・1つの WAR の中で、2つの Jakarta Data プロバイダが動きます。クエリ定義 <code>BookRepository&lt;B&gt;</code> は共通で、どのプロバイダが実装するかは <code>@Repository(provider = …)</code> で決まります。</p>
+    <div class="legend">
+      <span><i class="sw rdb"></i>RDB 系（Liberty 組み込みプロバイダ）</span>
+      <span><i class="sw mongo"></i>MongoDB 系（Eclipse JNoSQL）</span>
+      <span><i class="sw shared"></i>両ストア共通</span>
+      <span>破線の枠 = 実行環境の境界</span>
+    </div>
+  </header>
+
+  <section class="diagram" aria-label="アーキテクチャ図">
+    <svg viewBox="0 0 960 1050" role="img" aria-labelledby="dg-title">
+      <title id="dg-title">クライアントから PostgreSQL と MongoDB までの構成</title>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path class="head" d="M0 0 L10 5 L0 10 z"/>
+        </marker>
+        <marker id="extends" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto">
+          <path class="head-ext" d="M1 1 L11 6 L1 11 z"/>
+        </marker>
+      </defs>
+
+      <!-- クライアント -->
+      <text class="t-zone" x="20" y="26">クライアント</text>
+      <rect class="box" x="40" y="40" width="300" height="60" rx="6"/>
+      <text class="t-name" x="190" y="66" text-anchor="middle">curl / demo.sh</text>
+      <text class="t-sub" x="190" y="89" text-anchor="middle">RDB 側の REST API</text>
+      <rect class="box" x="355" y="40" width="250" height="60" rx="6"/>
+      <text class="t-name" x="480" y="66" text-anchor="middle">ブラウザ</text>
+      <text class="t-sub" x="480" y="89" text-anchor="middle">一覧画面</text>
+      <rect class="box" x="620" y="40" width="300" height="60" rx="6"/>
+      <text class="t-name" x="770" y="66" text-anchor="middle">curl / demo.sh mongo</text>
+      <text class="t-sub" x="770" y="89" text-anchor="middle">MongoDB 側の REST API</text>
+
+      <!-- Liberty サーバー境界 -->
+      <rect class="zone" x="14" y="124" width="932" height="730" rx="12"/>
+      <text class="t-zone" x="30" y="152">Open Liberty 26.0.0.11 · :9080 · library-demo.war</text>
+
+      <!-- 行1: Web 層 -->
+      <rect class="box rdb" x="40" y="166" width="300" height="80" rx="6"/>
+      <text class="t-name" x="190" y="193" text-anchor="middle">rdb.BookResource</text>
+      <text class="t-code" x="190" y="216" text-anchor="middle">/api/rdb/books</text>
+      <text class="t-sub" x="190" y="237" text-anchor="middle">extends BookResourceBase&lt;B&gt;</text>
+
+      <rect class="box shared" x="355" y="166" width="250" height="80" rx="6"/>
+      <text class="t-name" x="480" y="193" text-anchor="middle">BookListServlet</text>
+      <text class="t-code" x="480" y="216" text-anchor="middle">/books</text>
+      <text class="t-sub" x="480" y="237" text-anchor="middle">両ストアの一覧を表示</text>
+
+      <rect class="box mongo" x="620" y="166" width="300" height="80" rx="6"/>
+      <text class="t-name" x="770" y="193" text-anchor="middle">mongo.BookResource</text>
+      <text class="t-code" x="770" y="216" text-anchor="middle">/api/mongo/books</text>
+      <text class="t-sub" x="770" y="237" text-anchor="middle">extends BookResourceBase&lt;B&gt;</text>
+
+      <!-- 行2: 共通クエリ定義 -->
+      <rect class="box shared" x="240" y="280" width="480" height="84" rx="6"/>
+      <text class="t-name" x="480" y="308" text-anchor="middle">BookRepository&lt;B&gt;</text>
+      <text class="t-sub" x="480" y="332" text-anchor="middle">共通のクエリ定義（実装クラスは書かない）</text>
+      <text class="t-code" x="480" y="353" text-anchor="middle">findByAuthor · countByAuthor · @Find · @Query</text>
+
+      <!-- 行3: ストア別リポジトリ -->
+      <rect class="box rdb" x="40" y="412" width="400" height="84" rx="6"/>
+      <text class="t-name" x="240" y="440" text-anchor="middle">RdbBookRepository</text>
+      <text class="t-code" x="240" y="464" text-anchor="middle">@Repository(provider = "Liberty")</text>
+      <text class="t-sub" x="240" y="485" text-anchor="middle">rdb.Book = @jakarta.persistence.Entity</text>
+
+      <rect class="box mongo" x="520" y="412" width="400" height="84" rx="6"/>
+      <text class="t-name" x="720" y="440" text-anchor="middle">MongoBookRepository</text>
+      <text class="t-code" x="720" y="464" text-anchor="middle">@Repository(provider = "Eclipse JNoSQL")</text>
+      <text class="t-sub" x="720" y="485" text-anchor="middle">mongo.Book = @jakarta.nosql.Entity</text>
+
+      <!-- 行4 -->
+      <rect class="box rdb" x="40" y="536" width="400" height="84" rx="6"/>
+      <text class="t-name" x="240" y="564" text-anchor="middle">Liberty 組み込みプロバイダ</text>
+      <text class="t-sub" x="240" y="588" text-anchor="middle">data-1.0 + persistence-3.2</text>
+      <text class="t-sub" x="240" y="609" text-anchor="middle">（EclipseLink が SQL を生成）</text>
+
+      <rect class="box mongo" x="520" y="536" width="400" height="84" rx="6"/>
+      <text class="t-name" x="720" y="564" text-anchor="middle">RepositoryLogging</text>
+      <text class="t-sub" x="720" y="588" text-anchor="middle">@Alternative の動的プロキシ</text>
+      <text class="log mongo" x="720" y="609" text-anchor="middle">→ 標準出力 [Repository]</text>
+
+      <!-- 行5 -->
+      <rect class="box rdb" x="40" y="660" width="400" height="84" rx="6"/>
+      <text class="t-name" x="240" y="688" text-anchor="middle">LoggingDataSource</text>
+      <text class="t-sub" x="240" y="712" text-anchor="middle">+ SqlLogProxy（DefaultDataSource）</text>
+      <text class="log rdb" x="240" y="733" text-anchor="middle">→ 標準出力 [SQL]</text>
+
+      <rect class="box mongo" x="520" y="660" width="400" height="84" rx="6"/>
+      <text class="t-name" x="720" y="688" text-anchor="middle">Eclipse JNoSQL 1.1.4</text>
+      <text class="t-sub" x="720" y="712" text-anchor="middle">WAR に同梱</text>
+      <text class="t-sub" x="720" y="733" text-anchor="middle">接続先は microprofile-config.properties</text>
+
+      <!-- 行6: ドライバ -->
+      <rect class="box rdb" x="40" y="784" width="400" height="46" rx="6"/>
+      <text class="t-name" x="240" y="814" text-anchor="middle">PostgreSQL JDBC 42.7.7</text>
+      <rect class="box mongo" x="520" y="784" width="400" height="46" rx="6"/>
+      <text class="t-name" x="720" y="814" text-anchor="middle">MongoDB Java Driver</text>
+
+      <!-- Docker -->
+      <rect class="zone" x="14" y="880" width="932" height="156" rx="12"/>
+      <text class="t-zone" x="30" y="908">Docker（compose.yaml）</text>
+      <g>
+        <path class="box rdb" d="M130 928 a110 13 0 0 0 220 0 v68 a110 13 0 0 1 -220 0 z"/>
+        <ellipse class="box rdb" cx="240" cy="928" rx="110" ry="13"/>
+        <text class="t-name" x="240" y="966" text-anchor="middle">PostgreSQL 17</text>
+        <text class="t-code" x="240" y="990" text-anchor="middle">:5432 · library.books</text>
+      </g>
+      <g>
+        <path class="box mongo" d="M610 928 a110 13 0 0 0 220 0 v68 a110 13 0 0 1 -220 0 z"/>
+        <ellipse class="box mongo" cx="720" cy="928" rx="110" ry="13"/>
+        <text class="t-name" x="720" y="966" text-anchor="middle">MongoDB 8</text>
+        <text class="t-code" x="720" y="990" text-anchor="middle">:27017 · library.books</text>
+      </g>
+
+      <!-- 矢印: クライアント → Web 層 -->
+      <path class="edge" d="M190 100 V164" marker-end="url(#arrow)"/>
+      <path class="edge" d="M480 100 V164" marker-end="url(#arrow)"/>
+      <path class="edge" d="M770 100 V164" marker-end="url(#arrow)"/>
+
+      <!-- 矢印: Web 層 → リポジトリ（@Inject） -->
+      <path class="edge" d="M140 246 V410" marker-end="url(#arrow)"/>
+      <text class="t-edge" x="150" y="335">@Inject</text>
+      <path class="edge" d="M820 246 V410" marker-end="url(#arrow)"/>
+      <text class="t-edge" x="830" y="335">@Inject</text>
+      <path class="edge dash" d="M420 246 V262 H220 V410" marker-end="url(#arrow)"/>
+      <path class="edge dash" d="M540 246 V262 H740 V410" marker-end="url(#arrow)"/>
+
+      <!-- 継承: ストア別 → 共通 -->
+      <path class="edge ext" d="M380 412 V367" marker-end="url(#extends)"/>
+      <path class="edge ext" d="M580 412 V367" marker-end="url(#extends)"/>
+      <text class="t-edge" x="390" y="396">extends</text>
+      <text class="t-edge" x="590" y="396">extends</text>
+
+      <!-- 縦の流れ: RDB -->
+      <path class="edge" d="M240 496 V534" marker-end="url(#arrow)"/>
+      <text class="t-edge" x="250" y="520">実装を生成</text>
+      <path class="edge" d="M240 620 V658" marker-end="url(#arrow)"/>
+      <path class="edge" d="M240 744 V782" marker-end="url(#arrow)"/>
+      <path class="edge" d="M240 830 V913" marker-end="url(#arrow)"/>
+
+      <!-- 縦の流れ: MongoDB -->
+      <path class="edge" d="M720 496 V534" marker-end="url(#arrow)"/>
+      <text class="t-edge" x="730" y="520">注入されるのはプロキシ</text>
+      <path class="edge" d="M720 620 V658" marker-end="url(#arrow)"/>
+      <path class="edge" d="M720 744 V782" marker-end="url(#arrow)"/>
+      <path class="edge" d="M720 830 V913" marker-end="url(#arrow)"/>
+    </svg>
+  </section>
+
+  <section>
+    <h2>リクエストの流れ</h2>
+    <div class="flows">
+      <article class="flow rdb">
+        <h3>RDB（PostgreSQL）</h3>
+        <ol>
+          <li><code>rdb.BookResource</code> が <code>RdbBookRepository</code> を呼ぶ</li>
+          <li>Liberty 組み込みプロバイダが SQL を組み立てる</li>
+          <li><code>LoggingDataSource</code> の接続プロキシが、SQL とバインド値を標準出力へ書く</li>
+          <li>PostgreSQL JDBC ドライバで実行する</li>
+        </ol>
+        <p class="eg">[SQL] SELECT ISBN, AUTHOR, PUBLISHEDYEAR, TITLE FROM books WHERE (AUTHOR = ?) ['Kent Beck']</p>
+      </article>
+      <article class="flow mongo">
+        <h3>MongoDB</h3>
+        <ol>
+          <li><code>mongo.BookResource</code> が <code>MongoBookRepository</code> を呼ぶ</li>
+          <li>注入されているのは <code>RepositoryLogging</code> のプロキシで、メソッド名・引数・JDQL を標準出力へ書く</li>
+          <li>JNoSQL が生成した本物の実装に処理を渡す</li>
+          <li>MongoDB Java Driver で実行する</li>
+        </ol>
+        <p class="eg">[Repository] publishedSince [2006] WHERE publishedYear &gt;= :year ORDER BY publishedYear</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>対応するファイル</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ファイル（src/main/java/demo/library/ 配下）</th><th>役割</th></tr></thead>
+        <tbody>
+          <tr><td>BookRepository.java</td><td><span class="tag shared">共通</span>クエリ定義 <code>BookRepository&lt;B&gt;</code></td></tr>
+          <tr><td>BookResourceBase.java</td><td><span class="tag shared">共通</span>REST API の共通処理</td></tr>
+          <tr><td>BookListServlet.java</td><td><span class="tag shared">共通</span>両ストアの一覧画面 <code>/books</code></td></tr>
+          <tr><td>SampleBooks.java</td><td><span class="tag shared">共通</span>サンプルデータ（共通3冊 + ストアごとに異なる3冊）</td></tr>
+          <tr><td>rdb/Book.java</td><td><span class="tag rdb">RDB</span>JPA エンティティ</td></tr>
+          <tr><td>rdb/RdbBookRepository.java</td><td><span class="tag rdb">RDB</span><code>provider = "Liberty"</code> を付けて継承するだけ</td></tr>
+          <tr><td>rdb/LoggingDataSource.java, SqlLogProxy.java</td><td><span class="tag rdb">RDB</span>SQL とバインド値のログ（java.sql と動的プロキシのみ）</td></tr>
+          <tr><td>mongo/Book.java</td><td><span class="tag mongo">MongoDB</span>Jakarta NoSQL エンティティ</td></tr>
+          <tr><td>mongo/MongoBookRepository.java</td><td><span class="tag mongo">MongoDB</span><code>provider = "Eclipse JNoSQL"</code>。JNoSQL 1.1.4 の制約で <code>BasicRepository</code> も直接継承</td></tr>
+          <tr><td>mongo/RepositoryLogging.java</td><td><span class="tag mongo">MongoDB</span>リポジトリ呼び出しのログ（CDI と動的プロキシのみ）</td></tr>
+          <tr><td>rdb/, mongo/ SampleData.java</td><td>起動時にサンプルデータを upsert</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
